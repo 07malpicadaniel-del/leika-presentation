@@ -1,11 +1,34 @@
 import { Cpu, Layers, ShieldCheck } from 'lucide-react';
-import { BobBenchmarks } from '../components/BobBenchmarks';
-import { QuironSimulator } from '../components/QuironSimulator';
-import { BOB_CONTENT } from '../data/content';
+import { BobBenchmarks, type BenchmarkViewMode } from '../components/BobBenchmarks';
+import { QuironSimulator, type QuironView } from '../components/QuironSimulator';
+import {
+  BOB_CONTENT,
+  type TelemetryModule,
+  type TelemetryTone,
+} from '../data/content';
 
 const PILLAR_ICONS = [Cpu, Layers, ShieldCheck];
 
-export function BobSection() {
+interface BobSectionProps {
+  quironView: QuironView;
+  onQuironViewChange: (view: QuironView) => void;
+  bobViewMode: BenchmarkViewMode;
+  onBobViewModeChange: (mode: BenchmarkViewMode) => void;
+  onEmitEvent: (
+    module: TelemetryModule,
+    message: string,
+    latency: string,
+    tone?: TelemetryTone
+  ) => void;
+}
+
+export function BobSection({
+  quironView,
+  onQuironViewChange,
+  bobViewMode,
+  onBobViewModeChange,
+  onEmitEvent,
+}: BobSectionProps) {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       {/* Header */}
@@ -72,12 +95,20 @@ export function BobSection() {
 
       {/* Micro-interaction 3A: Quiron Zero-Knowledge Simulator */}
       <div className="mt-5">
-        <QuironSimulator />
+        <QuironSimulator
+          view={quironView}
+          onViewChange={onQuironViewChange}
+          onEmitEvent={onEmitEvent}
+        />
       </div>
 
       {/* Micro-interaction 3B: 4 Verified Benchmarks + Industry Context */}
       <div className="mt-5">
-        <BobBenchmarks />
+        <BobBenchmarks
+          viewMode={bobViewMode}
+          onViewModeChange={onBobViewModeChange}
+          onEmitEvent={onEmitEvent}
+        />
       </div>
     </div>
   );

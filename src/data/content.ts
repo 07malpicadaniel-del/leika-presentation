@@ -58,7 +58,190 @@ export const SITE_META = {
   exploreModeLabel: 'Exploración',
   keyboardHint: 'Flechas ← → para avanzar',
   footerLine: 'Ecosistema LEIKA · AXIS · BOB · AURORA · MOLEX',
+  hardwareBadge: 'RYZEN 9 7900 · RTX 5060 Ti · $0 NUBE',
+  commandButtonLabel: 'Comandos',
+  telemetryDrawerTitle: 'Telemetría Viva del Ecosistema',
+  telemetryDrawerSubtitle: 'Bus local de eventos en tiempo real · Sin salida a servidores de terceros',
 };
+
+export type TelemetryModule = 'LEIKA' | 'AXIS' | 'BOB' | 'AURORA' | 'MOLEX';
+export type TelemetryTone = 'info' | 'success' | 'amber';
+
+export interface TelemetryEvent {
+  id: string;
+  time: string;
+  module: TelemetryModule;
+  latency: string;
+  message: string;
+  tone: TelemetryTone;
+}
+
+export const INITIAL_TELEMETRY_EVENTS: Omit<TelemetryEvent, 'id' | 'time'>[] = [
+  {
+    module: 'AXIS',
+    latency: '0.0 ms',
+    message: 'Cabina local inicializada · 26 repositorios Git sincronizados',
+    tone: 'info',
+  },
+  {
+    module: 'BOB',
+    latency: '1.38 μs',
+    message: 'Hipergrafo 4D CSR montado en caché · Escudo Quirón listo',
+    tone: 'success',
+  },
+  {
+    module: 'AURORA',
+    latency: '24/7',
+    message: 'Carril Verde activo · PiiFirewall y política LFPDPPP verificados',
+    tone: 'success',
+  },
+  {
+    module: 'MOLEX',
+    latency: '60 FPS',
+    message: 'Daemon SSH/WoL y encoder H.264 por hardware en espera',
+    tone: 'info',
+  },
+];
+
+export type CommandActionId =
+  | 'nav-hero'
+  | 'nav-axis'
+  | 'nav-bob'
+  | 'nav-aurora'
+  | 'nav-molex'
+  | 'bob-quiron-cloud'
+  | 'bob-quiron-local'
+  | 'bob-tech'
+  | 'bob-exec'
+  | 'aurora-amber'
+  | 'aurora-green'
+  | 'molex-handshake'
+  | 'system-diagnostic'
+  | 'toggle-mode'
+  | 'toggle-telemetry';
+
+export interface CommandPaletteItem {
+  id: CommandActionId;
+  group: 'Navegación' | 'Acciones en Vivo' | 'Interfaz';
+  title: string;
+  subtitle: string;
+  moduleTag: TelemetryModule;
+  shortcut?: string;
+}
+
+export const COMMAND_PALETTE_ITEMS: CommandPaletteItem[] = [
+  {
+    id: 'nav-hero',
+    group: 'Navegación',
+    title: 'Ir a 01 · Portada LEIKA',
+    subtitle: 'Visión ejecutiva y mapa interactivo del ecosistema',
+    moduleTag: 'LEIKA',
+    shortcut: '01',
+  },
+  {
+    id: 'nav-axis',
+    group: 'Navegación',
+    title: 'Ir a 02 · AXIS (Cabina Local)',
+    subtitle: 'Simulador de cockpit nativo y 26 repositorios Git',
+    moduleTag: 'AXIS',
+    shortcut: '02',
+  },
+  {
+    id: 'nav-bob',
+    group: 'Navegación',
+    title: 'Ir a 03 · BOB (IA y Benchmarks)',
+    subtitle: 'Memoria 4D, Escudo Quirón y 4 benchmarks empíricos',
+    moduleTag: 'BOB',
+    shortcut: '03',
+  },
+  {
+    id: 'nav-aurora',
+    group: 'Navegación',
+    title: 'Ir a 04 · AURORA (Motor Comercial)',
+    subtitle: 'Pipeline comercial, Carril Verde y Carril Ámbar LFPDPPP',
+    moduleTag: 'AURORA',
+    shortcut: '04',
+  },
+  {
+    id: 'nav-molex',
+    group: 'Navegación',
+    title: 'Ir a 05 · MOLEX (Puente Remoto)',
+    subtitle: 'Wake-on-LAN, SSH cifrado y streaming H.264 por hardware',
+    moduleTag: 'MOLEX',
+    shortcut: '05',
+  },
+  {
+    id: 'bob-quiron-cloud',
+    group: 'Acciones en Vivo',
+    title: 'Activar Escudo Quirón (Lo que ve la Nube)',
+    subtitle: 'Ofusca cliente, tarifa y ruta interna en BOB al instante',
+    moduleTag: 'BOB',
+  },
+  {
+    id: 'bob-quiron-local',
+    group: 'Acciones en Vivo',
+    title: 'Ver Dato Interno Local en Quirón',
+    subtitle: 'Re-hidrata los identificadores simbólicos dentro de AXIS',
+    moduleTag: 'BOB',
+  },
+  {
+    id: 'bob-tech',
+    group: 'Acciones en Vivo',
+    title: 'Cambiar Benchmarks de BOB a Vista Técnica',
+    subtitle: 'Muestra cifras exactas en μs, KB, CSR, SNN LIF, RK4 y AER',
+    moduleTag: 'BOB',
+  },
+  {
+    id: 'bob-exec',
+    group: 'Acciones en Vivo',
+    title: 'Cambiar Benchmarks de BOB a Vista Ejecutiva',
+    subtitle: 'Lectura de negocio e impacto frente al estándar comercial',
+    moduleTag: 'BOB',
+  },
+  {
+    id: 'aurora-amber',
+    group: 'Acciones en Vivo',
+    title: 'Abrir Cola Humana (Carril Ámbar · 5 min/día)',
+    subtitle: 'Revisar autorizaciones 1-a-1 y purga física LFPDPPP',
+    moduleTag: 'AURORA',
+  },
+  {
+    id: 'aurora-green',
+    group: 'Acciones en Vivo',
+    title: 'Ver Operación Autónoma (Carril Verde · 24/7)',
+    subtitle: 'Detección verificable, perfilado en BOB y manufactura local',
+    moduleTag: 'AURORA',
+  },
+  {
+    id: 'molex-handshake',
+    group: 'Acciones en Vivo',
+    title: 'Ejecutar Handshake Remoto MOLEX (WoL → SSH → H.264)',
+    subtitle: 'Simula el encendido y enlace cifrado en vivo desde Android',
+    moduleTag: 'MOLEX',
+  },
+  {
+    id: 'system-diagnostic',
+    group: 'Acciones en Vivo',
+    title: 'Ejecutar Diagnóstico Completo del Ecosistema',
+    subtitle: 'Verifica telemetría viva en AXIS, BOB, AURORA y MOLEX',
+    moduleTag: 'LEIKA',
+  },
+  {
+    id: 'toggle-telemetry',
+    group: 'Interfaz',
+    title: 'Abrir / Cerrar Consola de Telemetría Viva',
+    subtitle: 'Inspecciona el bus local de eventos en tiempo real',
+    moduleTag: 'LEIKA',
+    shortcut: 'HUD',
+  },
+  {
+    id: 'toggle-mode',
+    group: 'Interfaz',
+    title: 'Alternar Modo Presentación / Exploración',
+    subtitle: 'Cambia entre diapositivas guiadas y scroll libre',
+    moduleTag: 'LEIKA',
+  },
+];
 
 // ============================================================================
 // VISTA 1: PORTADA — ECOSISTEMA LEIKA

@@ -1,11 +1,22 @@
 import { AxisCockpitMock } from '../components/AxisCockpitMock';
-import { AXIS_CONTENT, type SectionId } from '../data/content';
+import {
+  AXIS_CONTENT,
+  type SectionId,
+  type TelemetryModule,
+  type TelemetryTone,
+} from '../data/content';
 
 interface AxisSectionProps {
   onNavigateSection: (sectionId: SectionId) => void;
+  onEmitEvent: (
+    module: TelemetryModule,
+    message: string,
+    latency: string,
+    tone?: TelemetryTone
+  ) => void;
 }
 
-export function AxisSection({ onNavigateSection }: AxisSectionProps) {
+export function AxisSection({ onNavigateSection, onEmitEvent }: AxisSectionProps) {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
       {/* Section Header */}
@@ -35,7 +46,10 @@ export function AxisSection({ onNavigateSection }: AxisSectionProps) {
 
       {/* Interactive AXIS Cockpit Simulator */}
       <div className="mt-4">
-        <AxisCockpitMock onNavigateSection={onNavigateSection} />
+        <AxisCockpitMock
+          onNavigateSection={onNavigateSection}
+          onEmitEvent={onEmitEvent}
+        />
       </div>
     </div>
   );

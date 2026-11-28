@@ -1,7 +1,30 @@
 import { MolexBridge } from '../components/MolexBridge';
-import { MOLEX_CONTENT, SITE_META } from '../data/content';
+import {
+  MOLEX_CONTENT,
+  SITE_META,
+  type MolexScenarioId,
+  type TelemetryModule,
+  type TelemetryTone,
+} from '../data/content';
 
-export function MolexSection() {
+interface MolexSectionProps {
+  selectedScenario: MolexScenarioId;
+  onSelectScenario: (id: MolexScenarioId) => void;
+  handshakeTrigger: number;
+  onEmitEvent: (
+    module: TelemetryModule,
+    message: string,
+    latency: string,
+    tone?: TelemetryTone
+  ) => void;
+}
+
+export function MolexSection({
+  selectedScenario,
+  onSelectScenario,
+  handshakeTrigger,
+  onEmitEvent,
+}: MolexSectionProps) {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       {/* Header */}
@@ -31,7 +54,12 @@ export function MolexSection() {
 
       {/* Interactive Device Scenario Selector + SVG Bridge */}
       <div className="mt-5">
-        <MolexBridge />
+        <MolexBridge
+          selectedId={selectedScenario}
+          onSelectScenario={onSelectScenario}
+          handshakeTrigger={handshakeTrigger}
+          onEmitEvent={onEmitEvent}
+        />
       </div>
 
       {/* Clean Closing Footer Line */}

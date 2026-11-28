@@ -1,10 +1,11 @@
-import { ArrowRight, Play, Server, ShieldCheck, Zap } from 'lucide-react';
+import { ArrowRight, Command, Play, Server, ShieldCheck, Zap } from 'lucide-react';
 import { HERO_CONTENT, type SectionId } from '../data/content';
 
 interface HeroSectionProps {
   onStartPresentation: () => void;
   onExploreAxis: () => void;
   onSelectSection: (sectionId: SectionId) => void;
+  onOpenCommandPalette: () => void;
 }
 
 const METRIC_ICONS = [Server, Zap, ShieldCheck];
@@ -20,6 +21,7 @@ export function HeroSection({
   onStartPresentation,
   onExploreAxis,
   onSelectSection,
+  onOpenCommandPalette,
 }: HeroSectionProps) {
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col justify-center px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
@@ -64,6 +66,22 @@ export function HeroSection({
             >
               <span>{HERO_CONTENT.secondaryCta}</span>
               <ArrowRight className="h-4 w-4 text-sky-400" />
+            </button>
+          </div>
+
+          {/* Interactive OS Command Hint */}
+          <div className="mt-5">
+            <button
+              type="button"
+              onClick={onOpenCommandPalette}
+              className="group inline-flex items-center gap-2 rounded-full border border-slate-400/15 bg-[#0C0F19]/80 px-3.5 py-1.5 font-mono text-[11px] text-slate-300 transition-all hover:border-sky-400/40 hover:text-white"
+            >
+              <Command className="h-3 w-3 text-sky-400" />
+              <span>Opera el ecosistema en vivo con</span>
+              <kbd className="rounded border border-slate-400/25 bg-slate-900 px-1.5 py-0.5 text-[10px] font-semibold text-sky-300">
+                ⌘K
+              </kbd>
+              <span className="text-slate-500 group-hover:text-slate-300">· Ctrl+K</span>
             </button>
           </div>
         </div>

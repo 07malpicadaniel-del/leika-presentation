@@ -1,13 +1,44 @@
-import { useState } from 'react';
 import { Cloud, Lock, ShieldCheck } from 'lucide-react';
-import { BOB_CONTENT } from '../data/content';
+import {
+  BOB_CONTENT,
+  type TelemetryModule,
+  type TelemetryTone,
+} from '../data/content';
 
-export function QuironSimulator() {
-  const [view, setView] = useState<'local' | 'cloud'>('local');
+export type QuironView = 'local' | 'cloud';
+
+interface QuironSimulatorProps {
+  view: QuironView;
+  onViewChange: (nextView: QuironView) => void;
+  onEmitEvent: (
+    module: TelemetryModule,
+    message: string,
+    latency: string,
+    tone?: TelemetryTone
+  ) => void;
+}
+
+export function QuironSimulator({
+  view,
+  onViewChange,
+  onEmitEvent,
+}: QuironSimulatorProps) {
   const { quiron } = BOB_CONTENT;
   const isCloud = view === 'cloud';
 
   const tokenMap = new Map(quiron.tokens.map((t) => [t.id, t]));
+
+  const handleToggle = (next: QuironView) => {
+    onViewChange(next);
+    onEmitEvent(
+      'BOB',
+      next === 'cloud'
+        ? 'Escudo Quirón activo · 4 entidades ofuscadas antes de salir (0% PII)'
+        : 'Re-hidratación local completada dentro de AXIS · Identidades restauradas',
+      next === 'cloud' ? '2.16 μs' : '1.38 μs',
+      next === 'cloud' ? 'success' : 'info'
+    );
+  };
 
   return (
     <div
@@ -34,7 +65,7 @@ export function QuironSimulator() {
         >
           <button
             type="button"
-            onClick={() => setView('local')}
+            onClick={() => handleToggle('local')}
             className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium transition-all ${
               !isCloud
                 ? 'bg-violet-500/20 text-violet-200 ring-1 ring-inset ring-violet-400/40'
@@ -46,7 +77,7 @@ export function QuironSimulator() {
           </button>
           <button
             type="button"
-            onClick={() => setView('cloud')}
+            onClick={() => handleToggle('cloud')}
             className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium transition-all ${
               isCloud
                 ? 'bg-emerald-500/20 text-emerald-200 ring-1 ring-inset ring-emerald-400/40'

@@ -12,10 +12,18 @@ import {
   AXIS_CONTENT,
   type AxisModuleId,
   type SectionId,
+  type TelemetryModule,
+  type TelemetryTone,
 } from '../data/content';
 
 interface AxisCockpitMockProps {
   onNavigateSection: (sectionId: SectionId) => void;
+  onEmitEvent: (
+    module: TelemetryModule,
+    message: string,
+    latency: string,
+    tone?: TelemetryTone
+  ) => void;
 }
 
 const MODULE_ICONS: Record<AxisModuleId, typeof FolderGit2> = {
@@ -60,11 +68,31 @@ const ACCENT_STYLES = {
   },
 };
 
-export function AxisCockpitMock({ onNavigateSection }: AxisCockpitMockProps) {
+export function AxisCockpitMock({
+  onNavigateSection,
+  onEmitEvent,
+}: AxisCockpitMockProps) {
   const [selectedId, setSelectedId] = useState<AxisModuleId>('workspace');
   const activeModule =
     AXIS_CONTENT.modules.find((m) => m.id === selectedId) ?? AXIS_CONTENT.modules[0];
   const theme = ACCENT_STYLES[activeModule.accent];
+
+  const handleSelectModule = (modId: AxisModuleId) => {
+    setSelectedId(modId);
+    const mod = AXIS_CONTENT.modules.find((m) => m.id === modId);
+    if (mod) {
+      const targetModule: TelemetryModule =
+        modId === 'workspace'
+          ? 'AXIS'
+          : (modId.toUpperCase() as TelemetryModule);
+      onEmitEvent(
+        targetModule,
+        `Cabina AXIS enfocada en ${mod.sidebarTitle} (${mod.statusBadge})`,
+        mod.telemetry[0]?.value ?? '0.0 ms',
+        'info'
+      );
+    }
+  };
 
   return (
     <div className="leika-surface overflow-hidden rounded-2xl">
@@ -123,7 +151,7 @@ export function AxisCockpitMock({ onNavigateSection }: AxisCockpitMockProps) {
                 <button
                   key={mod.id}
                   type="button"
-                  onClick={() => setSelectedId(mod.id)}
+                  onClick={() => handleSelectModule(mod.id)}
                   className={`group flex w-full items-start gap-3 rounded-xl border p-3.5 text-left transition-all ${
                     isSelected
                       ? `${modTheme.activeBorder} text-white shadow-sm`
@@ -265,7 +293,7 @@ export function AxisCockpitMock({ onNavigateSection }: AxisCockpitMockProps) {
                   <button
                     key={conn.targetId}
                     type="button"
-                    onClick={() => setSelectedId(conn.targetId)}
+                    onClick={() => handleSelectModule(conn.targetId)}
                     className="group flex flex-col justify-between rounded-xl border border-slate-400/12 bg-[#0B0E16] p-2.5 text-left transition-all hover:border-slate-300/30 hover:bg-[#111522]"
                   >
                     <div className="flex items-center justify-between gap-2">

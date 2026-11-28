@@ -1,4 +1,4 @@
-import { Presentation, ScrollText } from 'lucide-react';
+import { Command, Presentation, ScrollText } from 'lucide-react';
 import { SECTIONS, SITE_META, type SectionId } from '../data/content';
 
 export type ViewMode = 'presentation' | 'explore';
@@ -8,6 +8,7 @@ interface TopBarProps {
   activeSectionIndex: number;
   onModeChange: (mode: ViewMode) => void;
   onSelectSection: (sectionId: SectionId) => void;
+  onOpenCommandPalette: () => void;
 }
 
 export function TopBar({
@@ -15,6 +16,7 @@ export function TopBar({
   activeSectionIndex,
   onModeChange,
   onSelectSection,
+  onOpenCommandPalette,
 }: TopBarProps) {
   const currentSection = SECTIONS[activeSectionIndex] ?? SECTIONS[0];
   const progressPct = ((activeSectionIndex + 1) / SECTIONS.length) * 100;
@@ -80,36 +82,51 @@ export function TopBar({
           })}
         </nav>
 
-        {/* Mode Switcher: Presentation vs Explore */}
-        <div
-          role="group"
-          aria-label="Modo de navegación"
-          className="flex items-center rounded-xl border border-slate-400/15 bg-[#0D0F17] p-1"
-        >
+        {/* Command Palette Trigger + Mode Switcher */}
+        <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => onModeChange('presentation')}
-            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
-              mode === 'presentation'
-                ? 'bg-gradient-to-b from-white to-slate-200 text-slate-950 shadow-sm'
-                : 'text-slate-400 hover:text-white'
-            }`}
+            onClick={onOpenCommandPalette}
+            aria-label="Abrir paleta de comandos"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-400/15 bg-[#0D0F17] px-2.5 py-1.5 text-xs text-slate-300 transition-all hover:border-sky-400/45 hover:text-white"
           >
-            <Presentation className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">{SITE_META.presentationModeLabel}</span>
+            <Command className="h-3.5 w-3.5 text-sky-400" />
+            <span className="hidden lg:inline">{SITE_META.commandButtonLabel}</span>
+            <kbd className="rounded border border-slate-400/20 bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+              ⌘K
+            </kbd>
           </button>
-          <button
-            type="button"
-            onClick={() => onModeChange('explore')}
-            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
-              mode === 'explore'
-                ? 'bg-gradient-to-b from-white to-slate-200 text-slate-950 shadow-sm'
-                : 'text-slate-400 hover:text-white'
-            }`}
+
+          <div
+            role="group"
+            aria-label="Modo de navegación"
+            className="flex items-center rounded-xl border border-slate-400/15 bg-[#0D0F17] p-1"
           >
-            <ScrollText className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">{SITE_META.exploreModeLabel}</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => onModeChange('presentation')}
+              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+                mode === 'presentation'
+                  ? 'bg-gradient-to-b from-white to-slate-200 text-slate-950 shadow-sm'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Presentation className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">{SITE_META.presentationModeLabel}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onModeChange('explore')}
+              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+                mode === 'explore'
+                  ? 'bg-gradient-to-b from-white to-slate-200 text-slate-950 shadow-sm'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <ScrollText className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">{SITE_META.exploreModeLabel}</span>
+            </button>
+          </div>
         </div>
       </div>
 

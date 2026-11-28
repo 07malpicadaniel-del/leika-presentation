@@ -11,21 +11,77 @@ import {
   Trash2,
   UserCheck,
 } from 'lucide-react';
-import { AURORA_CONTENT, type AuroraLaneId } from '../data/content';
+import {
+  AURORA_CONTENT,
+  type AuroraLaneId,
+  type TelemetryModule,
+  type TelemetryTone,
+} from '../data/content';
 
 type QueueDecision = 'pending' | 'approved' | 'purged';
 
 const STEP_ICONS = [Globe, Brain, FileVideo, ShieldCheck];
 
-export function AuroraLanes() {
-  const [activeLane, setActiveLane] = useState<AuroraLaneId>('green');
+interface AuroraLanesProps {
+  activeLane: AuroraLaneId;
+  onLaneChange: (lane: AuroraLaneId) => void;
+  onEmitEvent: (
+    module: TelemetryModule,
+    message: string,
+    latency: string,
+    tone?: TelemetryTone
+  ) => void;
+}
+
+export function AuroraLanes({
+  activeLane,
+  onLaneChange,
+  onEmitEvent,
+}: AuroraLanesProps) {
   const [decisions, setDecisions] = useState<Record<string, QueueDecision>>({});
 
   const { steps, lanes } = AURORA_CONTENT;
   const isGreen = activeLane === 'green';
 
+  const handleLaneSwitch = (lane: AuroraLaneId) => {
+    onLaneChange(lane);
+    onEmitEvent(
+      'AURORA',
+      lane === 'green'
+        ? 'Carril Verde activo · Manufactura y perfilado 24/7 en segundo plano'
+        : 'Carril Ámbar abierto · Cola de revisión humana (5 min/día + LFPDPPP)',
+      lane === 'green' ? '24/7 AUTO' : 'HUMAN GATE',
+      lane === 'green' ? 'success' : 'amber'
+    );
+  };
+
   const handleDecision = (id: string, decision: QueueDecision) => {
     setDecisions((prev) => ({ ...prev, [id]: decision }));
+    const item = lanes.amber.queue.find((q) => q.id === id);
+    if (!item) return;
+
+    if (decision === 'approved') {
+      onEmitEvent(
+        'AURORA',
+        `Aprobación humana 1-clic: ${item.type} (${item.target})`,
+        'AUDITED',
+        'success'
+      );
+    } else if (id === 'a3') {
+      onEmitEvent(
+        'AURORA',
+        'LFPDPPP Opt-Out ejecutado · Purga física irreversible completada',
+        '0 BYTES',
+        'amber'
+      );
+    } else {
+      onEmitEvent(
+        'AURORA',
+        `Elemento descartado en Carril Ámbar: ${item.type}`,
+        'BLOCKED',
+        'amber'
+      );
+    }
   };
 
   const pendingCount = lanes.amber.queue.filter(
@@ -109,7 +165,7 @@ export function AuroraLanes() {
               type="button"
               role="tab"
               aria-selected={isGreen}
-              onClick={() => setActiveLane('green')}
+              onClick={() => handleLaneSwitch('green')}
               className={`flex items-center gap-2.5 rounded-lg px-3.5 py-2 text-left transition-all ${
                 isGreen
                   ? 'bg-emerald-500/20 text-emerald-200 ring-1 ring-inset ring-emerald-400/45'
@@ -131,7 +187,7 @@ export function AuroraLanes() {
               type="button"
               role="tab"
               aria-selected={!isGreen}
-              onClick={() => setActiveLane('amber')}
+              onClick={() => handleLaneSwitch('amber')}
               className={`flex items-center gap-2.5 rounded-lg px-3.5 py-2 text-left transition-all ${
                 !isGreen
                   ? 'bg-amber-500/20 text-amber-200 ring-1 ring-inset ring-amber-400/45'

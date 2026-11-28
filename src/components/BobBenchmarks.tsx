@@ -1,15 +1,60 @@
 import { useState } from 'react';
 import { BarChart3, CheckCircle2, Cpu, Gauge, Terminal } from 'lucide-react';
-import { BOB_CONTENT } from '../data/content';
+import {
+  BOB_CONTENT,
+  type TelemetryModule,
+  type TelemetryTone,
+} from '../data/content';
 
-export function BobBenchmarks() {
-  const [viewMode, setViewMode] = useState<'executive' | 'technical'>('executive');
+export type BenchmarkViewMode = 'executive' | 'technical';
+
+interface BobBenchmarksProps {
+  viewMode: BenchmarkViewMode;
+  onViewModeChange: (nextMode: BenchmarkViewMode) => void;
+  onEmitEvent: (
+    module: TelemetryModule,
+    message: string,
+    latency: string,
+    tone?: TelemetryTone
+  ) => void;
+}
+
+export function BobBenchmarks({
+  viewMode,
+  onViewModeChange,
+  onEmitEvent,
+}: BobBenchmarksProps) {
   const [selectedId, setSelectedId] = useState<string>(BOB_CONTENT.benchmarks.items[0].id);
 
   const isTech = viewMode === 'technical';
   const { benchmarks } = BOB_CONTENT;
   const activeBenchmark =
     benchmarks.items.find((b) => b.id === selectedId) ?? benchmarks.items[0];
+
+  const handleModeSwitch = (next: BenchmarkViewMode) => {
+    onViewModeChange(next);
+    onEmitEvent(
+      'BOB',
+      next === 'technical'
+        ? 'Laboratorio cambiado a Vista Técnica · Cifras reales en μs, KB y drop-rate'
+        : 'Laboratorio cambiado a Vista Ejecutiva · Lectura de impacto de negocio',
+      '2.16 μs',
+      'info'
+    );
+  };
+
+  const handleSelectBenchmark = (id: string) => {
+    setSelectedId(id);
+    const exp = benchmarks.items.find((b) => b.id === id);
+    if (exp) {
+      onEmitEvent(
+        'BOB',
+        `EXP ${exp.number}: ${exp.execTitle} (${exp.headlineImprovement})`,
+        exp.metrics[0]?.bobDisplay ?? '1.38 μs',
+        'success'
+      );
+    }
+  };
 
   return (
     <div className="space-y-4">
@@ -39,7 +84,7 @@ export function BobBenchmarks() {
           >
             <button
               type="button"
-              onClick={() => setViewMode('executive')}
+              onClick={() => handleModeSwitch('executive')}
               className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium transition-all ${
                 !isTech
                   ? 'bg-gradient-to-b from-white to-slate-200 text-slate-950 shadow-sm'
@@ -51,7 +96,7 @@ export function BobBenchmarks() {
             </button>
             <button
               type="button"
-              onClick={() => setViewMode('technical')}
+              onClick={() => handleModeSwitch('technical')}
               className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 font-mono text-xs font-medium transition-all ${
                 isTech
                   ? 'bg-violet-500/25 text-violet-200 ring-1 ring-inset ring-violet-400/45'
@@ -72,7 +117,7 @@ export function BobBenchmarks() {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setSelectedId(item.id)}
+                onClick={() => handleSelectBenchmark(item.id)}
                 className={`flex flex-col justify-between rounded-xl border p-3.5 text-left transition-all ${
                   isSelected
                     ? 'border-violet-400/55 bg-gradient-to-b from-violet-500/15 to-[#121524] shadow-[0_0_24px_-10px_rgba(167,139,250,0.6)]'
