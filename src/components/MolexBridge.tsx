@@ -1,11 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  CheckCircle2,
-  Laptop,
-  Radio,
-  Server,
-  Smartphone,
-} from 'lucide-react';
+import { Check, Laptop, Play, Server, Smartphone } from 'lucide-react';
 import {
   MOLEX_CONTENT,
   type MolexScenarioId,
@@ -31,13 +25,39 @@ interface MolexBridgeProps {
   ) => void;
 }
 
+function ClientDeviceGlyph({ id }: { id: MolexScenarioId }) {
+  if (id === 'android') {
+    return (
+      <g transform="translate(88, 34)">
+        <rect x="0" y="0" width="32" height="54" rx="6" fill="none" stroke="#F5F5F7" strokeWidth="1.5" />
+        <line x1="12" y1="47" x2="20" y2="47" stroke="#7A7A85" strokeWidth="1.5" strokeLinecap="round" />
+      </g>
+    );
+  }
+  if (id === 'laptop') {
+    return (
+      <g transform="translate(72, 40)">
+        <rect x="6" y="0" width="52" height="34" rx="4" fill="none" stroke="#F5F5F7" strokeWidth="1.5" />
+        <line x1="0" y1="39" x2="64" y2="39" stroke="#F5F5F7" strokeWidth="2" strokeLinecap="round" />
+      </g>
+    );
+  }
+  return (
+    <g transform="translate(82, 34)">
+      <rect x="0" y="0" width="44" height="52" rx="5" fill="none" stroke="#F5F5F7" strokeWidth="1.5" />
+      <line x1="9" y1="14" x2="35" y2="14" stroke="#7A7A85" strokeWidth="1.5" />
+      <line x1="9" y1="24" x2="35" y2="24" stroke="#7A7A85" strokeWidth="1.5" />
+      <circle cx="32" cy="40" r="2.5" fill="#22C55E" />
+    </g>
+  );
+}
+
 export function MolexBridge({
   selectedId,
   onSelectScenario,
   handshakeTrigger,
   onEmitEvent,
 }: MolexBridgeProps) {
-  // -1 = idle, 0/1/2 = active step highlighting during live handshake, 3 = locked/connected
   const [handshakeStage, setHandshakeStage] = useState<number>(-1);
   const timersRef = useRef<number[]>([]);
 
@@ -62,8 +82,8 @@ export function MolexBridge({
       setHandshakeStage(0);
       onEmitEvent(
         'MOLEX',
-        `${target.deviceTitle}: ${target.protocolSteps[0].label} enviado al nodo local`,
-        targetScenarioId === 'workstation' ? '0.0 ms' : 'WoL PKT',
+        `${target.deviceTitle}: ${target.protocolSteps[0].label}`,
+        targetScenarioId === 'workstation' ? '0 ms' : 'WoL',
         'info'
       );
 
@@ -71,32 +91,31 @@ export function MolexBridge({
         setHandshakeStage(1);
         onEmitEvent(
           'MOLEX',
-          `${target.deviceTitle}: ${target.protocolSteps[1].label} autenticado`,
-          targetScenarioId === 'workstation' ? '0.0 ms' : 'SSH OK',
+          `${target.deviceTitle}: ${target.protocolSteps[1].label} OK`,
+          targetScenarioId === 'workstation' ? '0 ms' : 'SSH',
           'info'
         );
-      }, 550);
+      }, 500);
 
       const t2 = window.setTimeout(() => {
         setHandshakeStage(2);
         onEmitEvent(
           'MOLEX',
-          `${target.deviceTitle}: ${target.protocolSteps[2].label} sincronizado`,
-          '60 FPS HW',
+          `${target.deviceTitle}: ${target.protocolSteps[2].label}`,
+          '60 FPS',
           'success'
         );
-      }, 1150);
+      }, 1050);
 
       const t3 = window.setTimeout(() => {
         setHandshakeStage(3);
-      }, 1750);
+      }, 1600);
 
       timersRef.current = [t1, t2, t3];
     },
     [clearTimers, onEmitEvent]
   );
 
-  // Trigger live handshake when invoked via ⌘K Command Palette
   const lastTriggerRef = useRef(handshakeTrigger);
   useEffect(() => {
     if (handshakeTrigger > lastTriggerRef.current) {
@@ -113,342 +132,175 @@ export function MolexBridge({
     onSelectScenario(id);
     const next = MOLEX_CONTENT.scenarios.find((s) => s.id === id);
     if (next) {
-      onEmitEvent(
-        'MOLEX',
-        `Escenario seleccionado: ${next.label} (${next.shortTag})`,
-        id === 'workstation' ? '0.0 ms' : 'H.264 HW',
-        'info'
-      );
+      onEmitEvent('MOLEX', `Escenario: ${next.label}`, id === 'workstation' ? '0 ms' : 'H.264', 'info');
     }
   };
 
   return (
     <div className="space-y-4">
-      {/* 3 Interactive Device / Scenario Selectors */}
-      <div
-        role="tablist"
-        aria-label="Selector de escenario remoto MOLEX"
-        className="grid grid-cols-1 gap-3 md:grid-cols-3"
-      >
-        {MOLEX_CONTENT.scenarios.map((item) => {
-          const Icon = SCENARIO_ICONS[item.id];
-          const isSelected = item.id === selectedId;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={isSelected}
-              onClick={() => handleSelect(item.id)}
-              className={`flex items-start gap-3.5 rounded-2xl border p-4 text-left transition-all ${
-                isSelected
-                  ? 'border-cyan-400/55 bg-gradient-to-b from-cyan-500/15 to-[#101420] shadow-[0_0_28px_-12px_rgba(34,211,238,0.6)]'
-                  : 'border-slate-400/14 bg-[#0D0F18]/90 hover:border-slate-400/30 hover:bg-[#121624]'
-              }`}
-            >
-              <div
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors ${
+      {/* Top Controls: 3 Simple Tabs + Test Connection Button */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div
+          role="tablist"
+          aria-label="Escenario MOLEX"
+          className="flex flex-wrap items-center gap-1 rounded-lg border border-[#26262B] bg-[#141417] p-1"
+        >
+          {MOLEX_CONTENT.scenarios.map((item) => {
+            const Icon = SCENARIO_ICONS[item.id];
+            const isSelected = item.id === selectedId;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => handleSelect(item.id)}
+                className={`inline-flex items-center gap-2 rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors ${
                   isSelected
-                    ? 'border-cyan-400/50 bg-cyan-400/20 text-cyan-300'
-                    : 'border-slate-400/15 bg-[#080A10] text-slate-400'
+                    ? 'bg-[#F5F5F7] text-[#0C0C0E]'
+                    : 'text-[#8E8E98] hover:text-[#F5F5F7]'
                 }`}
               >
-                <Icon className="h-4.5 w-4.5" />
-              </div>
-              <div className="min-w-0">
-                <span className="block font-mono text-[10px] tracking-wider text-cyan-300/80 uppercase">
-                  {item.shortTag}
-                </span>
-                <span className="mt-0.5 block text-sm font-bold text-white">
-                  {item.label}
-                </span>
-                <span className="mt-1 block text-xs text-slate-400">
-                  {item.deviceSubtitle}
-                </span>
-              </div>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Main SVG Connection Diagram + Scenario Details */}
-      <div
-        key={scenario.id}
-        className="animate-axis-in leika-surface overflow-hidden rounded-2xl"
-      >
-        {/* Top Connection Banner + Interactive Live Handshake Button */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-400/12 bg-[#090B12] px-5 py-3">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="font-mono text-xs text-slate-200">
-              {scenario.connectionType}
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/35 bg-cyan-500/12 px-2.5 py-0.5 font-mono text-[10px] font-medium text-cyan-300">
-              <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
-              {handshakeStage === 3
-                ? 'SESIÓN ACTIVA · 60 FPS'
-                : handshakeStage >= 0
-                  ? `VERIFICANDO PASO 0${handshakeStage + 1} / 03`
-                  : isLocalDirect
-                    ? 'BUS NATIVO ACTIVO'
-                    : 'ENLACE CIFRADO ACTIVO'}
-            </span>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => runHandshake(scenario.id)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/40 bg-cyan-500/15 px-3 py-1 font-mono text-[11px] font-semibold text-cyan-200 transition-colors hover:bg-cyan-500/25"
-          >
-            <Radio className="h-3.5 w-3.5" />
-            <span>
-              {isLocalDirect ? 'Verificar Bus Local' : 'Simular Handshake en Vivo'}
-            </span>
-          </button>
+                <Icon className="h-3.5 w-3.5" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Redesigned Spacious SVG Diagram — Zero Truncation */}
-        <div className="border-b border-slate-400/12 bg-[#070910] px-4 py-5 sm:px-6">
+        <button
+          type="button"
+          onClick={() => runHandshake(scenario.id)}
+          className="inline-flex items-center gap-2 rounded-lg border border-[#2C2C32] bg-[#141417] px-3.5 py-2 text-xs font-medium text-[#F5F5F7] transition-colors hover:border-[#4A4A54]"
+        >
+          {handshakeStage === 3 ? (
+            <Check className="h-3.5 w-3.5 text-emerald-400" />
+          ) : (
+            <Play className="h-3 w-3 fill-current" />
+          )}
+          <span>
+            {handshakeStage === 3
+              ? 'Conexión verificada'
+              : isLocalDirect
+                ? 'Verificar bus local'
+                : 'Probar conexión'}
+          </span>
+        </button>
+      </div>
+
+      {/* Main Clean Visual Diagram Card */}
+      <div key={scenario.id} className="animate-axis-in leika-card overflow-hidden rounded-2xl">
+        {/* Clean Minimal SVG Schematic */}
+        <div className="border-b border-[#222227] bg-[#0F0F12] px-5 py-6">
           <svg
-            viewBox="0 0 940 230"
+            viewBox="0 0 900 206"
             className="h-auto w-full"
             role="img"
-            aria-label={`Diagrama de conexión MOLEX: ${scenario.label}`}
+            aria-label={`Diagrama de conexión MOLEX para ${scenario.label}`}
           >
-            <defs>
-              <linearGradient id="molexCyanLine" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#38BDF8" />
-                <stop offset="100%" stopColor="#22D3EE" />
-              </linearGradient>
-              <linearGradient id="molexReturnLine" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#34D399" />
-                <stop offset="100%" stopColor="#22D3EE" />
-              </linearGradient>
-            </defs>
-
-            {/* Subtle horizontal axis */}
+            {/* Clean orthogonal connection conduits */}
+            <path
+              d="M 222 103 L 280 103 M 280 42 L 280 164 M 280 42 L 320 42 M 280 103 L 320 103 M 280 164 L 320 164"
+              fill="none"
+              stroke="#34343C"
+              strokeWidth="1.5"
+            />
+            <path
+              d="M 580 42 L 620 42 M 580 103 L 620 103 M 580 164 L 620 164 M 620 42 L 620 164 M 620 103 L 678 103"
+              fill="none"
+              stroke="#34343C"
+              strokeWidth="1.5"
+            />
             <line
-              x1="226"
-              y1="115"
-              x2="700"
-              y2="115"
-              stroke="rgba(148,163,184,0.16)"
-              strokeWidth="1"
+              x1="222"
+              y1="103"
+              x2="320"
+              y2="103"
+              stroke={handshakeStage >= 0 ? '#22C55E' : '#F5F5F7'}
+              strokeWidth="1.5"
+              className="animate-dash-flow"
+            />
+            <line
+              x1="580"
+              y1="103"
+              x2="678"
+              y2="103"
+              stroke={handshakeStage >= 2 ? '#22C55E' : '#F5F5F7'}
+              strokeWidth="1.5"
+              className={isLocalDirect ? 'animate-dash-flow' : 'animate-dash-flow-reverse'}
             />
 
-            {/* Animated Signal Conduits */}
-            {!isLocalDirect ? (
-              <>
-                <path
-                  d="M 228 84 C 295 84, 305 46, 345 46 L 595 46 C 635 46, 645 84, 702 84"
-                  fill="none"
-                  stroke={
-                    handshakeStage === 0 || handshakeStage === 3
-                      ? 'rgba(56,189,248,0.55)'
-                      : 'rgba(56,189,248,0.22)'
-                  }
-                  strokeWidth={handshakeStage === 0 ? '2.5' : '1.5'}
-                />
-                <path
-                  d="M 228 84 C 295 84, 305 46, 345 46 L 595 46 C 635 46, 645 84, 702 84"
-                  fill="none"
-                  stroke="url(#molexCyanLine)"
-                  strokeWidth="1.75"
-                  className="animate-dash-flow"
-                />
-
-                <line
-                  x1="228"
-                  y1="115"
-                  x2="702"
-                  y2="115"
-                  stroke={
-                    handshakeStage === 1 || handshakeStage === 3
-                      ? 'rgba(34,211,238,0.55)'
-                      : 'rgba(34,211,238,0.25)'
-                  }
-                  strokeWidth={handshakeStage === 1 ? '3' : '2'}
-                />
-                <line
-                  x1="228"
-                  y1="115"
-                  x2="702"
-                  y2="115"
-                  stroke="#22D3EE"
-                  strokeWidth="1.75"
-                  className="animate-dash-flow"
-                />
-
-                <path
-                  d="M 228 146 C 295 146, 305 184, 345 184 L 595 184 C 635 184, 645 146, 702 146"
-                  fill="none"
-                  stroke={
-                    handshakeStage === 2 || handshakeStage === 3
-                      ? 'rgba(52,211,153,0.6)'
-                      : 'rgba(52,211,153,0.22)'
-                  }
-                  strokeWidth={handshakeStage === 2 ? '2.5' : '1.5'}
-                />
-                <path
-                  d="M 228 146 C 295 146, 305 184, 345 184 L 595 184 C 635 184, 645 146, 702 146"
-                  fill="none"
-                  stroke="url(#molexReturnLine)"
-                  strokeWidth="1.75"
-                  className="animate-dash-flow-reverse"
-                />
-              </>
-            ) : (
-              <>
-                <path
-                  d="M 228 96 C 285 96, 295 44, 330 44 M 610 44 C 645 44, 655 96, 702 96"
-                  fill="none"
-                  stroke={
-                    handshakeStage === 0 || handshakeStage === 3
-                      ? 'rgba(52,211,153,0.7)'
-                      : 'rgba(52,211,153,0.35)'
-                  }
-                  strokeWidth={handshakeStage === 0 ? '2.5' : '1.5'}
-                />
-                <line
-                  x1="228"
-                  y1="115"
-                  x2="702"
-                  y2="115"
-                  stroke="rgba(52,211,153,0.28)"
-                  strokeWidth="3"
-                />
-                <line
-                  x1="228"
-                  y1="115"
-                  x2="702"
-                  y2="115"
-                  stroke="#34D399"
-                  strokeWidth="2"
-                  className="animate-dash-flow"
-                />
-                <path
-                  d="M 228 134 C 285 134, 295 186, 330 186 M 610 186 C 645 186, 655 134, 702 134"
-                  fill="none"
-                  stroke={
-                    handshakeStage === 2 || handshakeStage === 3
-                      ? 'rgba(52,211,153,0.7)'
-                      : 'rgba(52,211,153,0.35)'
-                  }
-                  strokeWidth={handshakeStage === 2 ? '2.5' : '1.5'}
-                />
-              </>
-            )}
-
-            {/* Left Node: Selected Device */}
-            <g transform="translate(14, 42)">
+            {/* Left Node: Minimal Device Icon + Label */}
+            <g transform="translate(14, 18)">
               <rect
                 x="0"
                 y="0"
-                width="214"
-                height="146"
+                width="208"
+                height="170"
                 rx="14"
-                fill="#0E121E"
-                stroke="#22D3EE"
+                fill="#141417"
+                stroke="#2E2E36"
                 strokeWidth="1.25"
               />
+              <ClientDeviceGlyph id={scenario.id} />
               <text
-                x="18"
-                y="28"
-                fill="#67E8F9"
-                fontSize="10"
-                fontWeight="600"
-                fontFamily="JetBrains Mono, monospace"
-              >
-                {isLocalDirect ? 'OPERADOR DIRECTO' : 'CLIENTE LIGERO'}
-              </text>
-              <text
-                x="18"
-                y="56"
-                fill="#F8FAFC"
-                fontSize="15"
+                x="104"
+                y="124"
+                textAnchor="middle"
+                fill="#F5F5F7"
+                fontSize="14"
                 fontWeight="700"
-                fontFamily="Plus Jakarta Sans, Inter, sans-serif"
+                fontFamily="Plus Jakarta Sans, sans-serif"
               >
                 {scenario.deviceTitle}
               </text>
               <text
-                x="18"
-                y="78"
-                fill="#94A3B8"
-                fontSize="11"
-                fontFamily="Inter, sans-serif"
-              >
-                {isLocalDirect ? 'Ejecución física nativa' : '0 MB sensibles en disco'}
-              </text>
-              <rect
-                x="18"
-                y="98"
-                width="178"
-                height="28"
-                rx="7"
-                fill="#070910"
-                stroke="rgba(34,211,238,0.35)"
-              />
-              <text
-                x="107"
-                y="116"
+                x="104"
+                y="146"
                 textAnchor="middle"
-                fill="#34D399"
-                fontSize="10.5"
-                fontWeight="600"
+                fill={handshakeStage === 3 ? '#22C55E' : '#8E8E98'}
+                fontSize="11"
                 fontFamily="JetBrains Mono, monospace"
               >
                 {handshakeStage === 3
-                  ? 'CONEXIÓN VERIFICADA'
+                  ? 'CONECTADO · 60 FPS'
                   : isLocalDirect
-                    ? 'LATENCIA BUS: 0 ms'
-                    : 'VISOR H.264 + SSH'}
+                    ? '0 ms · Bus nativo'
+                    : '0 MB en disco local'}
               </text>
             </g>
 
-            {/* Center 3 Protocol Cards — Interactive Highlight during Handshake */}
+            {/* Center 3 Clean Steps */}
             {scenario.protocolSteps.map((step, index) => {
-              const yPos = index === 0 ? 18 : index === 1 ? 89 : 160;
-              const isHighlighted =
-                handshakeStage === index || handshakeStage === 3;
+              const yPos = index === 0 ? 18 : index === 1 ? 79 : 140;
+              const isHighlighted = handshakeStage === index || handshakeStage === 3;
               const isDone = handshakeStage > index;
               return (
-                <g key={step.label} transform={`translate(330, ${yPos})`}>
+                <g key={step.label} transform={`translate(320, ${yPos})`}>
                   <rect
                     x="0"
                     y="0"
-                    width="280"
-                    height="52"
-                    rx="11"
-                    fill={isHighlighted ? '#131B2E' : '#101422'}
-                    stroke={
-                      isHighlighted
-                        ? index === 2 || isDone
-                          ? '#34D399'
-                          : '#22D3EE'
-                        : 'rgba(148,163,184,0.28)'
-                    }
-                    strokeWidth={isHighlighted ? '1.6' : '1'}
-                  />
-                  <circle
-                    cx="18"
-                    cy="26"
-                    r={isHighlighted ? '4.5' : '3.5'}
-                    fill={index === 2 || isDone ? '#34D399' : '#22D3EE'}
+                    width="260"
+                    height="48"
+                    rx="10"
+                    fill="#141417"
+                    stroke={isHighlighted ? '#22C55E' : '#2C2C32'}
+                    strokeWidth={isHighlighted ? '1.5' : '1'}
                   />
                   <text
-                    x="32"
-                    y="22"
-                    fill="#F8FAFC"
-                    fontSize="11.5"
+                    x="18"
+                    y="21"
+                    fill="#F5F5F7"
+                    fontSize="12"
                     fontWeight="600"
-                    fontFamily="JetBrains Mono, monospace"
+                    fontFamily="Plus Jakarta Sans, sans-serif"
                   >
                     {step.label}
                   </text>
                   <text
-                    x="32"
-                    y="39"
-                    fill={isHighlighted ? '#E2E8F0' : '#94A3B8'}
+                    x="18"
+                    y="37"
+                    fill="#8E8E98"
                     fontSize="10.5"
                     fontFamily="Inter, sans-serif"
                   >
@@ -456,12 +308,12 @@ export function MolexBridge({
                   </text>
                   {isDone && (
                     <text
-                      x="264"
-                      y="29"
+                      x="244"
+                      y="28"
                       textAnchor="end"
-                      fill="#34D399"
-                      fontSize="10"
-                      fontWeight="700"
+                      fill="#22C55E"
+                      fontSize="11"
+                      fontWeight="600"
                       fontFamily="JetBrains Mono, monospace"
                     >
                       OK
@@ -471,43 +323,35 @@ export function MolexBridge({
               );
             })}
 
-            {/* Right Node: Sovereign Host Workstation */}
-            <g transform="translate(702, 26)">
+            {/* Right Node: Local Host Station */}
+            <g transform="translate(678, 18)">
               <rect
                 x="0"
                 y="0"
-                width="224"
-                height="178"
+                width="208"
+                height="170"
                 rx="14"
-                fill="#0E121E"
-                stroke="#34D399"
-                strokeWidth={handshakeStage === 3 ? '2' : '1.25'}
+                fill="#141417"
+                stroke={handshakeStage === 3 ? '#22C55E' : '#F5F5F7'}
+                strokeWidth="1.25"
               />
               <text
-                x="18"
-                y="26"
-                fill="#34D399"
-                fontSize="10"
-                fontWeight="600"
-                fontFamily="JetBrains Mono, monospace"
-              >
-                HARDWARE PROPIO · $0 NUBE
-              </text>
-              <text
-                x="18"
-                y="50"
-                fill="#F8FAFC"
-                fontSize="15"
+                x="104"
+                y="34"
+                textAnchor="middle"
+                fill="#F5F5F7"
+                fontSize="14"
                 fontWeight="700"
-                fontFamily="Plus Jakarta Sans, Inter, sans-serif"
+                fontFamily="Plus Jakarta Sans, sans-serif"
               >
                 {MOLEX_CONTENT.hostStation.name}
               </text>
               <text
-                x="18"
-                y="70"
-                fill="#94A3B8"
-                fontSize="10"
+                x="104"
+                y="54"
+                textAnchor="middle"
+                fill="#8E8E98"
+                fontSize="10.5"
                 fontFamily="JetBrains Mono, monospace"
               >
                 {MOLEX_CONTENT.hostStation.hardware}
@@ -516,29 +360,25 @@ export function MolexBridge({
               {MOLEX_CONTENT.hostStation.hostedModules.map((mod, idx) => {
                 const col = idx % 2;
                 const row = Math.floor(idx / 2);
-                const x = 16 + col * 98;
-                const y = 90 + row * 36;
+                const x = 18 + col * 90;
+                const y = 76 + row * 38;
                 return (
                   <g key={mod} transform={`translate(${x}, ${y})`}>
                     <rect
                       x="0"
                       y="0"
-                      width="90"
+                      width="82"
                       height="28"
-                      rx="7"
-                      fill="#070910"
-                      stroke={
-                        handshakeStage === 3
-                          ? 'rgba(52,211,153,0.45)'
-                          : 'rgba(148,163,184,0.22)'
-                      }
+                      rx="6"
+                      fill="#0F0F12"
+                      stroke="#2C2C32"
                     />
                     <text
-                      x="45"
-                      y="17.5"
+                      x="41"
+                      y="18"
                       textAnchor="middle"
-                      fill="#E2E8F0"
-                      fontSize="10"
+                      fill="#D4D4D8"
+                      fontSize="10.5"
                       fontFamily="JetBrains Mono, monospace"
                     >
                       {mod}
@@ -550,47 +390,28 @@ export function MolexBridge({
           </svg>
         </div>
 
-        {/* Bottom Details Grid */}
-        <div className="grid grid-cols-1 gap-6 p-5 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <h3 className="text-base font-bold text-white">{scenario.label}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-300">
+        {/* Clean Summary + 3 Concise Bullets */}
+        <div className="grid grid-cols-1 gap-6 p-6 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <p className="text-sm leading-relaxed text-[#D4D4D8]">
               {scenario.summary}
             </p>
-
-            <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-              {scenario.metrics.map((metric) => (
-                <div
-                  key={metric.label}
-                  className="leika-panel rounded-xl px-3.5 py-2.5"
-                >
-                  <div className="font-mono text-[10px] tracking-wider text-slate-400 uppercase">
-                    {metric.label}
-                  </div>
-                  <div className="mt-1 font-mono text-xs font-semibold text-white">
-                    {metric.value}
-                  </div>
-                </div>
-              ))}
-            </div>
+            <p className="mt-3 font-mono text-xs text-[#7A7A85]">
+              {scenario.connectionType}
+            </p>
           </div>
 
-          <div className="rounded-xl border border-slate-400/12 bg-[#080A10] p-4 lg:col-span-5">
-            <div className="font-mono text-[10px] tracking-wider text-cyan-300 uppercase">
-              Qué ocurre en este escenario
-            </div>
-            <ul className="mt-3 space-y-2.5">
-              {scenario.capabilities.map((cap) => (
-                <li
-                  key={cap}
-                  className="flex items-start gap-2.5 text-xs leading-relaxed text-slate-200"
-                >
-                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-400" />
-                  <span>{cap}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <ul className="space-y-2 lg:col-span-6">
+            {scenario.capabilities.map((cap) => (
+              <li
+                key={cap}
+                className="flex items-start gap-2.5 text-xs leading-relaxed text-[#A1A1AA]"
+              >
+                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                <span>{cap}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </div>

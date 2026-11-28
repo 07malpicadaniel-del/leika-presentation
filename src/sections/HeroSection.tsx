@@ -1,4 +1,4 @@
-import { ArrowRight, Command, Play, Server, ShieldCheck, Zap } from 'lucide-react';
+import { ArrowRight, Play } from 'lucide-react';
 import { HERO_CONTENT, type SectionId } from '../data/content';
 
 interface HeroSectionProps {
@@ -8,15 +8,6 @@ interface HeroSectionProps {
   onOpenCommandPalette: () => void;
 }
 
-const METRIC_ICONS = [Server, Zap, ShieldCheck];
-
-const NODE_COLORS = {
-  sky: 'border-sky-400/25 bg-sky-500/[0.07] hover:border-sky-400/55 text-sky-300',
-  violet: 'border-violet-400/25 bg-violet-500/[0.07] hover:border-violet-400/55 text-violet-300',
-  emerald: 'border-emerald-400/25 bg-emerald-500/[0.07] hover:border-emerald-400/55 text-emerald-300',
-  cyan: 'border-cyan-400/25 bg-cyan-500/[0.07] hover:border-cyan-400/55 text-cyan-300',
-};
-
 export function HeroSection({
   onStartPresentation,
   onExploreAxis,
@@ -24,242 +15,155 @@ export function HeroSection({
   onOpenCommandPalette,
 }: HeroSectionProps) {
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col justify-center px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-      <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-        {/* Left Executive Narrative */}
+    <div className="mx-auto flex w-full max-w-6xl flex-col justify-center px-5 py-8 sm:px-8 lg:py-12">
+      <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+        {/* Left: Calm Editorial Headline & Actions */}
         <div className="lg:col-span-7">
-          <div className="inline-flex items-center gap-2 rounded-full border border-sky-400/25 bg-sky-500/10 px-3.5 py-1 font-mono text-[11px] tracking-[0.12em] text-sky-300">
-            <span className="h-1.5 w-1.5 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.9)]" />
-            <span>{HERO_CONTENT.eyebrow}</span>
-          </div>
+          <p className="font-mono text-xs tracking-[0.14em] text-[#8E8E98] uppercase">
+            {HERO_CONTENT.eyebrow}
+          </p>
 
-          <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[3.5rem] lg:leading-[1.06]">
+          <h1 className="mt-4 text-4xl font-bold tracking-tight text-[#F5F5F7] sm:text-5xl lg:text-[3.4rem] lg:leading-[1.08]">
             <span className="block">{HERO_CONTENT.titleMain}</span>
-            <span className="mt-1 block bg-gradient-to-r from-sky-300 via-indigo-200 to-cyan-300 bg-clip-text text-transparent">
-              {HERO_CONTENT.titleHighlight}
-            </span>
+            <span className="block text-[#9A9AA3]">{HERO_CONTENT.titleSub}</span>
           </h1>
 
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-[#A1A1AA] sm:text-lg">
             {HERO_CONTENT.subtitle}
           </p>
 
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-400">
-            {HERO_CONTENT.valueStatement}
-          </p>
-
-          {/* Primary & Secondary CTAs */}
-          <div className="mt-8 flex flex-wrap items-center gap-3.5">
+          <div className="mt-8 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={onStartPresentation}
-              className="inline-flex items-center gap-2.5 rounded-xl bg-gradient-to-b from-white to-slate-200 px-6 py-3 text-sm font-semibold text-slate-950 shadow-[0_10px_30px_-10px_rgba(255,255,255,0.45)] transition-all hover:from-white hover:to-white"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#F5F5F7] px-5 py-2.5 text-sm font-semibold text-[#0C0C0E] transition-colors hover:bg-white"
             >
-              <Play className="h-4 w-4 fill-current" />
+              <Play className="h-3.5 w-3.5 fill-current" />
               <span>{HERO_CONTENT.primaryCta}</span>
             </button>
 
             <button
               type="button"
               onClick={onExploreAxis}
-              className="inline-flex items-center gap-2.5 rounded-xl border border-slate-400/20 bg-[#111522] px-6 py-3 text-sm font-semibold text-white transition-all hover:border-sky-400/45 hover:bg-[#151A2B]"
+              className="inline-flex items-center gap-2 rounded-lg border border-[#2C2C32] bg-[#141417] px-5 py-2.5 text-sm font-medium text-[#F5F5F7] transition-colors hover:border-[#4A4A54]"
             >
               <span>{HERO_CONTENT.secondaryCta}</span>
-              <ArrowRight className="h-4 w-4 text-sky-400" />
+              <ArrowRight className="h-4 w-4 text-[#8E8E98]" />
             </button>
           </div>
 
-          {/* Interactive OS Command Hint */}
-          <div className="mt-5">
-            <button
-              type="button"
-              onClick={onOpenCommandPalette}
-              className="group inline-flex items-center gap-2 rounded-full border border-slate-400/15 bg-[#0C0F19]/80 px-3.5 py-1.5 font-mono text-[11px] text-slate-300 transition-all hover:border-sky-400/40 hover:text-white"
-            >
-              <Command className="h-3 w-3 text-sky-400" />
-              <span>Opera el ecosistema en vivo con</span>
-              <kbd className="rounded border border-slate-400/25 bg-slate-900 px-1.5 py-0.5 text-[10px] font-semibold text-sky-300">
-                ⌘K
-              </kbd>
-              <span className="text-slate-500 group-hover:text-slate-300">· Ctrl+K</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onOpenCommandPalette}
+            className="mt-5 inline-flex items-center gap-2 text-xs text-[#7A7A85] transition-colors hover:text-[#D4D4D8]"
+          >
+            <span>Navegación rápida en vivo con</span>
+            <kbd className="rounded border border-[#2C2C32] bg-[#141417] px-1.5 py-0.5 font-mono text-[10px] text-[#D4D4D8]">
+              ⌘K
+            </kbd>
+          </button>
         </div>
 
-        {/* Right Interactive Ecosystem Architecture Map */}
+        {/* Right: Simple, Self-Explanatory Architectural Graphic */}
         <div className="lg:col-span-5">
-          <div className="leika-surface overflow-hidden rounded-2xl p-5">
-            <div className="flex items-center justify-between border-b border-slate-400/12 pb-3.5">
-              <span className="font-mono text-[11px] font-semibold tracking-[0.14em] text-slate-300 uppercase">
-                Mapa del Ecosistema
-              </span>
-              <span className="rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] text-emerald-300">
-                4 MÓDULOS INTEGRADOS
-              </span>
+          <div className="leika-card rounded-2xl p-6">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-medium text-[#D4D4D8]">Cómo se conecta LEIKA</span>
+              <span className="font-mono text-[11px] text-[#7A7A85]">4 módulos</span>
             </div>
 
-            {/* Luminous Vector Topology */}
-            <div className="my-4 rounded-xl border border-slate-400/12 bg-[#070910] p-3">
+            <div className="mt-5">
               <svg
-                viewBox="0 0 400 236"
+                viewBox="0 0 380 220"
                 className="h-auto w-full"
                 role="img"
-                aria-label="Topología del Ecosistema LEIKA: AXIS conectado con BOB, AURORA y MOLEX"
+                aria-label="Diagrama simple de LEIKA: AXIS en el centro conectado con BOB, AURORA y MOLEX"
               >
-                <defs>
-                  <radialGradient id="hubGlow" cx="50%" cy="28%" r="55%">
-                    <stop offset="0%" stopColor="rgba(56,189,248,0.22)" />
-                    <stop offset="100%" stopColor="rgba(56,189,248,0)" />
-                  </radialGradient>
-                </defs>
-
-                <rect x="0" y="0" width="400" height="236" fill="url(#hubGlow)" />
-
-                {/* Curved luminous links from AXIS to BOB, AURORA, MOLEX */}
+                {/* Clean architectural orthogonal trunk & branches */}
                 <path
-                  d="M 155 88 C 120 112, 74 118, 74 152"
+                  d="M 190 78 L 190 112 M 64 112 L 316 112 M 64 112 L 64 142 M 190 112 L 190 142 M 316 112 L 316 142"
                   fill="none"
-                  stroke="rgba(167,139,250,0.3)"
+                  stroke="#3A3A42"
                   strokeWidth="1.5"
                 />
-                <path
-                  d="M 155 88 C 120 112, 74 118, 74 152"
-                  fill="none"
-                  stroke="#A78BFA"
-                  strokeWidth="1.75"
-                  className="animate-dash-flow"
-                />
+                <circle cx="190" cy="112" r="3" fill="#F5F5F7" />
 
-                <line
-                  x1="200"
-                  y1="88"
-                  x2="200"
-                  y2="152"
-                  stroke="rgba(52,211,153,0.3)"
-                  strokeWidth="1.5"
-                />
-                <line
-                  x1="200"
-                  y1="88"
-                  x2="200"
-                  y2="152"
-                  stroke="#34D399"
-                  strokeWidth="1.75"
-                  className="animate-dash-flow"
-                />
-
-                <path
-                  d="M 245 88 C 280 112, 326 118, 326 152"
-                  fill="none"
-                  stroke="rgba(34,211,238,0.3)"
-                  strokeWidth="1.5"
-                />
-                <path
-                  d="M 245 88 C 280 112, 326 118, 326 152"
-                  fill="none"
-                  stroke="#22D3EE"
-                  strokeWidth="1.75"
-                  className="animate-dash-flow"
-                />
-
-                {/* AXIS Core Hub */}
+                {/* AXIS Hub */}
                 <g
-                  transform="translate(96, 18)"
+                  transform="translate(95, 12)"
                   onClick={() => onSelectSection('axis')}
                   className="cursor-pointer"
                 >
                   <rect
                     x="0"
                     y="0"
-                    width="208"
-                    height="70"
-                    rx="14"
-                    fill="#111626"
-                    stroke="#38BDF8"
-                    strokeWidth="1.4"
+                    width="190"
+                    height="66"
+                    rx="10"
+                    fill="#F5F5F7"
                   />
-                  <circle cx="18" cy="24" r="3.5" fill="#38BDF8" />
                   <text
-                    x="30"
-                    y="28"
-                    fill="#F8FAFC"
-                    fontSize="13"
+                    x="95"
+                    y="30"
+                    textAnchor="middle"
+                    fill="#0C0C0E"
+                    fontSize="14"
                     fontWeight="700"
-                    fontFamily="JetBrains Mono, monospace"
+                    fontFamily="Plus Jakarta Sans, Inter, sans-serif"
                   >
-                    AXIS · NÚCLEO
+                    AXIS
                   </text>
                   <text
-                    x="18"
-                    y="51"
-                    fill="#94A3B8"
-                    fontSize="10.5"
+                    x="95"
+                    y="49"
+                    textAnchor="middle"
+                    fill="#52525B"
+                    fontSize="11"
                     fontFamily="Inter, sans-serif"
                   >
-                    Cockpit Nativo · 26 Repos Git
+                    Cabina local · 26 repos
                   </text>
                 </g>
 
-                {/* Bottom 3 Pillars */}
+                {/* 3 Connected Pillars */}
                 {[
-                  {
-                    id: 'bob' as SectionId,
-                    x: 16,
-                    name: 'BOB',
-                    sub: 'IA · 1.38 μs',
-                    stroke: '#A78BFA',
-                    dot: '#A78BFA',
-                  },
-                  {
-                    id: 'aurora' as SectionId,
-                    x: 142,
-                    name: 'AURORA',
-                    sub: 'Doble Carril',
-                    stroke: '#34D399',
-                    dot: '#34D399',
-                  },
-                  {
-                    id: 'molex' as SectionId,
-                    x: 268,
-                    name: 'MOLEX',
-                    sub: 'H.264 · SSH',
-                    stroke: '#22D3EE',
-                    dot: '#22D3EE',
-                  },
+                  { id: 'bob' as SectionId, x: 8, name: 'BOB', sub: 'IA · 1.38 μs' },
+                  { id: 'aurora' as SectionId, x: 134, name: 'AURORA', sub: 'Comercial' },
+                  { id: 'molex' as SectionId, x: 260, name: 'MOLEX', sub: 'Remoto HW' },
                 ].map((node) => (
                   <g
                     key={node.id}
-                    transform={`translate(${node.x}, 152)`}
+                    transform={`translate(${node.x}, 142)`}
                     onClick={() => onSelectSection(node.id)}
                     className="cursor-pointer"
                   >
                     <rect
                       x="0"
                       y="0"
-                      width="116"
+                      width="112"
                       height="64"
-                      rx="12"
-                      fill="#0E121E"
-                      stroke={node.stroke}
-                      strokeWidth="1.2"
-                      strokeOpacity="0.7"
+                      rx="10"
+                      fill="#0F0F12"
+                      stroke="#2E2E36"
+                      strokeWidth="1.25"
                     />
-                    <circle cx="16" cy="24" r="3" fill={node.dot} />
                     <text
-                      x="26"
-                      y="28"
-                      fill="#F8FAFC"
-                      fontSize="12"
-                      fontWeight="700"
-                      fontFamily="JetBrains Mono, monospace"
+                      x="56"
+                      y="29"
+                      textAnchor="middle"
+                      fill="#F5F5F7"
+                      fontSize="12.5"
+                      fontWeight="600"
+                      fontFamily="Plus Jakarta Sans, Inter, sans-serif"
                     >
                       {node.name}
                     </text>
                     <text
-                      x="16"
+                      x="56"
                       y="48"
-                      fill="#94A3B8"
-                      fontSize="10"
+                      textAnchor="middle"
+                      fill="#8E8E98"
+                      fontSize="10.5"
                       fontFamily="JetBrains Mono, monospace"
                     >
                       {node.sub}
@@ -269,60 +173,26 @@ export function HeroSection({
               </svg>
             </div>
 
-            {/* Interactive Module Quick Links */}
-            <div className="grid grid-cols-2 gap-2">
-              {HERO_CONTENT.topologyNodes.map((node) => (
-                <button
-                  key={node.id}
-                  type="button"
-                  onClick={() => onSelectSection(node.id)}
-                  className={`group flex items-center justify-between rounded-xl border px-3 py-2.5 text-left transition-all ${NODE_COLORS[node.accent]}`}
-                >
-                  <div>
-                    <div className="font-mono text-xs font-bold text-white">
-                      {node.name}
-                    </div>
-                    <div className="text-[11px] text-slate-400">{node.stat}</div>
-                  </div>
-                  <ArrowRight className="h-3.5 w-3.5 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:opacity-100" />
-                </button>
-              ))}
-            </div>
+            <p className="mt-3 text-center text-[11px] text-[#6E6E78]">
+              Haz clic en cualquier módulo para ir directamente
+            </p>
           </div>
         </div>
       </div>
 
-      {/* 3 Executive Anchor Metrics */}
-      <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
-        {HERO_CONTENT.anchorMetrics.map((metric, idx) => {
-          const Icon = METRIC_ICONS[idx] ?? ShieldCheck;
-          return (
-            <div
-              key={metric.id}
-              className="leika-surface rounded-2xl p-5 transition-colors hover:border-slate-300/25"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-baseline gap-2.5">
-                  <span className="font-mono text-3xl font-bold tracking-tight text-white">
-                    {metric.value}
-                  </span>
-                  <span className="font-mono text-xs font-medium text-sky-300">
-                    {metric.unit}
-                  </span>
-                </div>
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-400/15 bg-[#080A10] text-slate-300">
-                  <Icon className="h-4 w-4" />
-                </div>
-              </div>
-              <h2 className="mt-3 text-sm font-bold text-white">
-                {metric.label}
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                {metric.detail}
-              </p>
+      {/* 3 Calm Executive Anchor Metrics */}
+      <div className="mt-12 grid grid-cols-1 gap-6 border-t border-[#222227] pt-8 sm:grid-cols-3">
+        {HERO_CONTENT.anchorMetrics.map((metric) => (
+          <div key={metric.label}>
+            <div className="font-mono text-3xl font-semibold tracking-tight text-[#F5F5F7]">
+              {metric.value}
             </div>
-          );
-        })}
+            <div className="mt-1.5 text-sm font-medium text-[#E4E4E7]">
+              {metric.label}
+            </div>
+            <p className="mt-0.5 text-xs text-[#8E8E98]">{metric.detail}</p>
+          </div>
+        ))}
       </div>
     </div>
   );

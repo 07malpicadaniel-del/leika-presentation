@@ -1,4 +1,4 @@
-import { Cloud, Lock, ShieldCheck } from 'lucide-react';
+import { Cloud, Lock } from 'lucide-react';
 import {
   BOB_CONTENT,
   type TelemetryModule,
@@ -25,7 +25,6 @@ export function QuironSimulator({
 }: QuironSimulatorProps) {
   const { quiron } = BOB_CONTENT;
   const isCloud = view === 'cloud';
-
   const tokenMap = new Map(quiron.tokens.map((t) => [t.id, t]));
 
   const handleToggle = (next: QuironView) => {
@@ -33,43 +32,36 @@ export function QuironSimulator({
     onEmitEvent(
       'BOB',
       next === 'cloud'
-        ? 'Escudo Quirón activo · 4 entidades ofuscadas antes de salir (0% PII)'
-        : 'Re-hidratación local completada dentro de AXIS · Identidades restauradas',
+        ? 'Escudo Quirón activo · 4 datos ofuscados (0% PII)'
+        : 'Datos restaurados localmente dentro de AXIS',
       next === 'cloud' ? '2.16 μs' : '1.38 μs',
       next === 'cloud' ? 'success' : 'info'
     );
   };
 
   return (
-    <div
-      className={`leika-surface overflow-hidden rounded-2xl transition-colors duration-300 ${
-        isCloud ? 'ring-1 ring-emerald-400/25' : 'ring-1 ring-violet-400/15'
-      }`}
-    >
-      {/* Header & Toggle */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-400/12 bg-[#090B12]/90 px-5 py-4">
+    <div className="leika-card rounded-2xl p-6">
+      {/* Header + Clean Toggle */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#222227] pb-5">
         <div>
-          <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.14em] text-emerald-400">
-            <ShieldCheck className="h-4 w-4" />
-            <span>{quiron.badge}</span>
-          </div>
-          <h3 className="mt-1 text-base font-bold text-white">{quiron.title}</h3>
-          <p className="mt-0.5 text-xs text-slate-400">{quiron.subtitle}</p>
+          <h3 className="text-base font-semibold text-[#F5F5F7]">
+            {quiron.title}
+          </h3>
+          <p className="mt-0.5 text-xs text-[#8E8E98]">{quiron.subtitle}</p>
         </div>
 
-        {/* Interactive Toggle */}
         <div
           role="group"
-          aria-label="Selector de vista Escudo Quirón"
-          className="flex items-center rounded-xl border border-slate-400/15 bg-[#07080D] p-1"
+          aria-label="Selector de vista Quirón"
+          className="flex items-center rounded-lg border border-[#26262B] bg-[#0F0F12] p-0.5"
         >
           <button
             type="button"
             onClick={() => handleToggle('local')}
-            className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium transition-all ${
+            className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
               !isCloud
-                ? 'bg-violet-500/20 text-violet-200 ring-1 ring-inset ring-violet-400/40'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-[#F5F5F7] text-[#0C0C0E]'
+                : 'text-[#8E8E98] hover:text-[#F5F5F7]'
             }`}
           >
             <Lock className="h-3.5 w-3.5" />
@@ -78,10 +70,10 @@ export function QuironSimulator({
           <button
             type="button"
             onClick={() => handleToggle('cloud')}
-            className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium transition-all ${
+            className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
               isCloud
-                ? 'bg-emerald-500/20 text-emerald-200 ring-1 ring-inset ring-emerald-400/40'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-emerald-500 text-[#090D0A] font-semibold'
+                : 'text-[#8E8E98] hover:text-[#F5F5F7]'
             }`}
           >
             <Cloud className="h-3.5 w-3.5" />
@@ -90,102 +82,126 @@ export function QuironSimulator({
         </div>
       </div>
 
-      {/* Body */}
-      <div className="grid grid-cols-1 gap-4 p-5 lg:grid-cols-12">
-        {/* Payload Preview */}
-        <div className="flex flex-col justify-between rounded-xl border border-slate-400/12 bg-[#080A10] p-4 lg:col-span-7">
-          <div>
-            <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-400/10 pb-2.5">
-              <span className="inline-flex items-center gap-2 font-mono text-[11px] tracking-wider text-slate-300">
-                <span
-                  className={`h-2 w-2 rounded-full ${
-                    isCloud ? 'bg-emerald-400' : 'bg-violet-400'
-                  }`}
-                />
-                {isCloud ? quiron.cloudStatus : quiron.localStatus}
-              </span>
+      {/* Simple Visual Flow Diagram */}
+      <div className="leika-inset mt-5 rounded-xl px-4 py-4">
+        <svg
+          viewBox="0 0 760 76"
+          className="h-auto w-full"
+          role="img"
+          aria-label="Flujo visual del Escudo Quirón: Dato local pasa por ofuscación y sale como tokens anónimos"
+        >
+          {/* Node 1: Local Data */}
+          <rect
+            x="8"
+            y="10"
+            width="200"
+            height="56"
+            rx="10"
+            fill="#141417"
+            stroke={!isCloud ? '#F5F5F7' : '#2C2C32'}
+            strokeWidth={!isCloud ? '1.4' : '1'}
+          />
+          <text x="108" y="34" textAnchor="middle" fill="#F5F5F7" fontSize="12" fontWeight="600" fontFamily="Plus Jakarta Sans, sans-serif">
+            Tu Equipo (Local)
+          </text>
+          <text x="108" y="52" textAnchor="middle" fill="#8E8E98" fontSize="10.5" fontFamily="Inter, sans-serif">
+            Nombres, tarifas y rutas reales
+          </text>
+
+          <line x1="208" y1="38" x2="274" y2="38" stroke="#3F3F46" strokeWidth="1.5" />
+          <polygon points="274,33 282,38 274,43" fill="#71717A" />
+
+          {/* Node 2: Quiron Shield */}
+          <rect
+            x="284"
+            y="10"
+            width="192"
+            height="56"
+            rx="10"
+            fill={isCloud ? '#112218' : '#18181D'}
+            stroke={isCloud ? '#22C55E' : '#3F3F46'}
+            strokeWidth="1.4"
+          />
+          <text x="380" y="34" textAnchor="middle" fill={isCloud ? '#86EFAC' : '#F5F5F7'} fontSize="12" fontWeight="700" fontFamily="Plus Jakarta Sans, sans-serif">
+            Escudo Quirón
+          </text>
+          <text x="380" y="52" textAnchor="middle" fill="#A1A1AA" fontSize="10.5" fontFamily="Inter, sans-serif">
+            {isCloud ? 'Ofuscación activa · 0% PII' : 'Listo antes de salir'}
+          </text>
+
+          <line
+            x1="476"
+            y1="38"
+            x2="542"
+            y2="38"
+            stroke={isCloud ? '#22C55E' : '#3F3F46'}
+            strokeWidth="1.5"
+            className={isCloud ? 'animate-dash-flow' : undefined}
+          />
+          <polygon points="542,33 550,38 542,43" fill={isCloud ? '#22C55E' : '#71717A'} />
+
+          {/* Node 3: External Cloud */}
+          <rect
+            x="552"
+            y="10"
+            width="200"
+            height="56"
+            rx="10"
+            fill="#141417"
+            stroke={isCloud ? '#22C55E' : '#2C2C32'}
+            strokeWidth={isCloud ? '1.4' : '1'}
+          />
+          <text x="652" y="34" textAnchor="middle" fill="#F5F5F7" fontSize="12" fontWeight="600" fontFamily="Plus Jakarta Sans, sans-serif">
+            Lo que ve la Nube
+          </text>
+          <text x="652" y="52" textAnchor="middle" fill={isCloud ? '#86EFAC' : '#8E8E98'} fontSize="10.5" fontFamily="JetBrains Mono, monospace">
+            Entity_Alpha · Metric_Val_04
+          </text>
+        </svg>
+      </div>
+
+      {/* Live Sentence Example */}
+      <div className="mt-5 rounded-xl border border-[#222227] bg-[#0F0F12] p-5">
+        <p className="text-sm leading-8 text-[#D4D4D8] sm:text-base sm:leading-9">
+          {quiron.segments.map((seg, idx) => {
+            if (seg.type === 'text') {
+              return <span key={idx}>{seg.value}</span>;
+            }
+            const token = tokenMap.get(seg.tokenId);
+            if (!token) return null;
+            return (
               <span
-                className={`rounded-full border px-2 py-0.5 font-mono text-[10px] ${
+                key={token.id}
+                className={`mx-1 inline-block rounded-md px-2 py-0.5 font-mono text-xs font-medium transition-colors sm:text-sm ${
                   isCloud
-                    ? 'border-emerald-400/35 bg-emerald-500/15 text-emerald-300'
-                    : 'border-violet-400/30 bg-violet-500/10 text-violet-300'
+                    ? 'border border-emerald-500/40 bg-emerald-500/12 text-emerald-300'
+                    : 'border border-[#383842] bg-[#1C1C22] text-[#F5F5F7]'
                 }`}
               >
-                {isCloud ? '0% PII / IP EXPUESTA' : 'MEMORIA INTERNA'}
+                {isCloud ? token.cloudToken : token.localValue}
               </span>
-            </div>
+            );
+          })}
+        </p>
 
-            <p className="text-sm leading-8 text-slate-200">
-              {quiron.segments.map((seg, idx) => {
-                if (seg.type === 'text') {
-                  return <span key={idx}>{seg.value}</span>;
-                }
-                const token = tokenMap.get(seg.tokenId);
-                if (!token) return null;
-                return (
-                  <span
-                    key={token.id}
-                    className={`mx-0.5 inline-block rounded-md border px-2 py-0.5 font-mono text-xs font-medium transition-all duration-200 ${
-                      isCloud
-                        ? 'border-emerald-400/45 bg-emerald-500/15 text-emerald-300 shadow-[0_0_16px_-6px_rgba(52,211,153,0.7)]'
-                        : 'border-violet-400/35 bg-violet-500/15 text-violet-200'
-                    }`}
-                  >
-                    {isCloud ? token.cloudToken : token.localValue}
-                  </span>
-                );
-              })}
-            </p>
-          </div>
-
-          <p className="mt-4 border-t border-slate-400/10 pt-3 text-xs text-slate-400">
-            {quiron.rehydrationNote}
-          </p>
-        </div>
-
-        {/* Token Mapping Table */}
-        <div className="rounded-xl border border-slate-400/12 bg-[#080A10] p-4 lg:col-span-5">
-          <div className="mb-2.5 flex items-center justify-between font-mono text-[10px] tracking-wider text-slate-400 uppercase">
-            <span>Ofuscación Determinística</span>
-            <span className="text-emerald-400">4 campos protegidos</span>
-          </div>
-          <div className="divide-y divide-slate-400/10">
-            {quiron.tokens.map((token) => (
+        {/* Clean 4-item mapping strip */}
+        <div className="mt-5 grid grid-cols-2 gap-3 border-t border-[#222227] pt-4 sm:grid-cols-4">
+          {quiron.tokens.map((token) => (
+            <div key={token.id} className="min-w-0">
+              <div className="text-[11px] text-[#7A7A85]">{token.category}</div>
               <div
-                key={token.id}
-                className="flex items-center justify-between gap-2 py-2 text-xs"
+                className={`mt-0.5 truncate font-mono text-xs ${
+                  isCloud ? 'text-emerald-400' : 'text-[#F5F5F7]'
+                }`}
               >
-                <div className="min-w-0">
-                  <span className="block font-mono text-[10px] text-slate-500">
-                    {token.category}
-                  </span>
-                  <span
-                    className={`block truncate transition-colors ${
-                      isCloud
-                        ? 'text-slate-600 line-through'
-                        : 'font-medium text-slate-200'
-                    }`}
-                  >
-                    {token.localValue}
-                  </span>
-                </div>
-                <span className="font-mono text-[10px] text-slate-600" aria-hidden="true">
-                  →
-                </span>
-                <span
-                  className={`shrink-0 rounded-md border px-2 py-0.5 font-mono text-[11px] transition-all ${
-                    isCloud
-                      ? 'border-emerald-400/45 bg-emerald-500/15 text-emerald-300'
-                      : 'border-slate-400/15 bg-slate-900 text-slate-400'
-                  }`}
-                >
-                  {token.cloudToken}
-                </span>
+                {isCloud ? token.cloudToken : token.localValue}
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
         </div>
       </div>
+
+      <p className="mt-4 text-xs text-[#7A7A85]">{quiron.rehydrationNote}</p>
     </div>
   );
 }

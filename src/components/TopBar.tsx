@@ -22,42 +22,32 @@ export function TopBar({
   const progressPct = ((activeSectionIndex + 1) / SECTIONS.length) * 100;
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-slate-400/12 bg-[#07080D]/80 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        {/* Brand Mark & Slide Counter */}
-        <div className="flex items-center gap-3.5">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-[#222227] bg-[#0C0C0E]/92 backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+        {/* Clean Brand Wordmark */}
+        <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => onSelectSection('hero')}
-            className="group flex items-center gap-2.5 text-left focus:outline-none"
+            className="flex items-center gap-2.5 text-left focus:outline-none"
           >
-            <span className="relative flex h-8 w-8 items-center justify-center rounded-lg border border-sky-400/30 bg-gradient-to-br from-sky-500/20 via-indigo-500/15 to-transparent font-mono text-xs font-bold text-white shadow-[0_0_20px_-6px_rgba(56,189,248,0.65)] transition-all group-hover:border-sky-400/60">
+            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#F5F5F7] font-mono text-xs font-bold text-[#0C0C0E]">
               L
             </span>
-            <div className="flex flex-col">
-              <span className="font-display text-sm font-bold tracking-[0.18em] text-white">
-                {SITE_META.brand}
-              </span>
-              <span className="hidden font-mono text-[9px] tracking-[0.14em] text-slate-400 sm:inline">
-                LOCAL-FIRST STACK
-              </span>
-            </div>
+            <span className="font-display text-sm font-bold tracking-[0.16em] text-[#F5F5F7]">
+              {SITE_META.brand}
+            </span>
           </button>
 
-          <span className="hidden h-5 w-px bg-slate-400/15 sm:inline-block" aria-hidden="true" />
+          <span className="hidden h-4 w-px bg-[#26262B] sm:inline-block" aria-hidden="true" />
 
-          <span className="rounded-full border border-slate-400/15 bg-slate-900/70 px-2.5 py-0.5 font-mono text-[11px] text-slate-400">
-            <span className="font-semibold text-white">{currentSection.index}</span>
-            <span className="mx-1 text-slate-600">/</span>
-            <span>0{SECTIONS.length}</span>
+          <span className="font-mono text-xs text-[#7A7A85]">
+            <span className="text-[#F5F5F7]">{currentSection.index}</span> / 0{SECTIONS.length}
           </span>
         </div>
 
-        {/* Pill Section Navigation */}
-        <nav
-          aria-label="Navegación del ecosistema"
-          className="hidden items-center gap-1 rounded-full border border-slate-400/12 bg-[#0D0F17]/90 p-1 md:flex"
-        >
+        {/* Clean Minimal Section Nav */}
+        <nav aria-label="Secciones" className="hidden items-center gap-1 md:flex">
           {SECTIONS.map((section, idx) => {
             const isActive = idx === activeSectionIndex;
             return (
@@ -65,50 +55,46 @@ export function TopBar({
                 key={section.id}
                 type="button"
                 onClick={() => onSelectSection(section.id)}
-                className={`flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-xs transition-all ${
+                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                   isActive
-                    ? 'bg-white/10 font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-[#1C1C21] text-[#F5F5F7]'
+                    : 'text-[#8E8E98] hover:text-[#F5F5F7]'
                 }`}
               >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full transition-opacity ${section.accentDot} ${
-                    isActive ? 'opacity-100' : 'opacity-30'
-                  }`}
-                />
-                <span>{section.navLabel}</span>
+                <span className="mr-1.5 font-mono text-[10px] text-[#5C5C66]">
+                  {section.index}
+                </span>
+                {section.navLabel}
               </button>
             );
           })}
         </nav>
 
-        {/* Command Palette Trigger + Mode Switcher */}
+        {/* Right Controls: ⌘K + Mode Switch */}
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onOpenCommandPalette}
             aria-label="Abrir paleta de comandos"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-400/15 bg-[#0D0F17] px-2.5 py-1.5 text-xs text-slate-300 transition-all hover:border-sky-400/45 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#26262B] bg-[#141417] px-2.5 py-1.5 text-xs text-[#A1A1AA] transition-colors hover:border-[#3F3F46] hover:text-[#F5F5F7]"
           >
-            <Command className="h-3.5 w-3.5 text-sky-400" />
+            <Command className="h-3.5 w-3.5" />
             <span className="hidden lg:inline">{SITE_META.commandButtonLabel}</span>
-            <kbd className="rounded border border-slate-400/20 bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
-              ⌘K
-            </kbd>
+            <kbd className="font-mono text-[10px] text-[#7A7A85]">⌘K</kbd>
           </button>
 
           <div
             role="group"
             aria-label="Modo de navegación"
-            className="flex items-center rounded-xl border border-slate-400/15 bg-[#0D0F17] p-1"
+            className="flex items-center rounded-lg border border-[#26262B] bg-[#141417] p-0.5"
           >
             <button
               type="button"
               onClick={() => onModeChange('presentation')}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+              className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                 mode === 'presentation'
-                  ? 'bg-gradient-to-b from-white to-slate-200 text-slate-950 shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#F5F5F7] text-[#0C0C0E]'
+                  : 'text-[#8E8E98] hover:text-[#F5F5F7]'
               }`}
             >
               <Presentation className="h-3.5 w-3.5" />
@@ -117,10 +103,10 @@ export function TopBar({
             <button
               type="button"
               onClick={() => onModeChange('explore')}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+              className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                 mode === 'explore'
-                  ? 'bg-gradient-to-b from-white to-slate-200 text-slate-950 shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#F5F5F7] text-[#0C0C0E]'
+                  : 'text-[#8E8E98] hover:text-[#F5F5F7]'
               }`}
             >
               <ScrollText className="h-3.5 w-3.5" />
@@ -130,10 +116,10 @@ export function TopBar({
         </div>
       </div>
 
-      {/* Luminous subtle progress hairline */}
-      <div className="h-[2px] w-full bg-slate-900">
+      {/* Crisp monochrome hairline progress bar */}
+      <div className="h-px w-full bg-[#1C1C21]">
         <div
-          className="h-full bg-gradient-to-r from-sky-400 via-violet-400 to-cyan-400 transition-all duration-300 ease-out"
+          className="h-full bg-[#F5F5F7] transition-all duration-300 ease-out"
           style={{ width: `${progressPct}%` }}
         />
       </div>
